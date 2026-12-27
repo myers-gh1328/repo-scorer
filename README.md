@@ -4,7 +4,7 @@ A local SvelteKit dashboard that scores Git repositories against version-control
 
 ## Quick start
 
-Requires Node 24 (`nvm use` reads `.nvmrc`).
+Requires Node 26 (`nvm use` reads `.nvmrc`).
 
 ```bash
 npm install

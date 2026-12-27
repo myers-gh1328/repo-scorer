@@ -4,10 +4,10 @@
 # /opt/repo-scorer/node_modules. A dependency change means a lockfile edit,
 # then a rebuild outside the cage.
 #
-# Node 24 matches production. The full bookworm image carries python3 (the
+# Node 26 matches production. The full bookworm image carries python3 (the
 # agent's code tool needs it) and a compiler for better-sqlite3. Hermes mounts
 # over /root and /tmp, so nothing is installed there.
-FROM docker.io/library/node:24-bookworm
+FROM docker.io/library/node:26-bookworm
 
 WORKDIR /opt/repo-scorer
 COPY package.json package-lock.json ./
