@@ -1,18 +1,18 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
-import { readAppSettings, readLlmApiKey } from '$lib/server/appSettings';
-import { resolveContextWindow } from '$lib/server/modelContext';
-import { isGitRepo, readRepoConfig } from '$lib/server/repoConfig';
-import { parseEvaluationMode, readEvaluationRubric } from '$lib/evaluationModes';
+import { readAppSettings, readLlmApiKey } from '#lib/server/appSettings.js';
+import { resolveContextWindow } from '#lib/server/modelContext.js';
+import { isGitRepo, readRepoConfig } from '#lib/server/repoConfig.js';
+import { parseEvaluationMode, readEvaluationRubric } from '#lib/evaluationModes.js';
 import {
 	assertImprovementPlanExportAllowed,
 	exportImprovementPlanToRepo,
 	generateImprovementPlan
-} from '$lib/improvementPlanner';
-import { improvementPlanResponseFormat } from '$lib/responseSchemas';
-import { storage } from '$lib/server/storage';
-import type { RepoConfig } from '$lib/types';
+} from '#lib/improvementPlanner.js';
+import { improvementPlanResponseFormat } from '#lib/responseSchemas.js';
+import { storage } from '#lib/server/storage.js';
+import type { RepoConfig } from '#lib/types.js';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const body = await request.json().catch(() => null);
@@ -58,7 +58,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			throw error(409, 'Generated plan belongs to a different repo path. Regenerate the plan before exporting.');
 		}
 		const exported = await exportImprovementPlanToRepo(path, plan);
-		return json({ ...storage().markImprovementPlanExported(name, exported, mode), exported });
+		return Response.json({ ...storage().markImprovementPlanExported(name, exported, mode), exported });
 	}
 
 	if (action !== 'generate') {
@@ -88,7 +88,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			contextSource: contextWindow.source,
 			responseFormat: useJsonSchema ? improvementPlanResponseFormat : undefined
 		}, aiTooling, mode);
-		return json(plan);
+		return Response.json(plan);
 	} catch (e) {
 		const msg = e instanceof Error ? e.message : String(e);
 		if (msg.startsWith('LLM_UNREACHABLE')) {

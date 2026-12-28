@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import type { RepoConfig } from '$lib/types';
+	import type { RepoConfig } from '#lib/types.js';
 
 	let { data }: { data: PageData } = $props();
 

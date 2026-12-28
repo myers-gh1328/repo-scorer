@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { DEFAULT_MODEL_ID, normalizeModelId } from '$lib/modelCatalog';
-import { DEFAULT_LOCAL_MODEL_TIER, LOCAL_MODEL_TIERS, type LocalModelTier } from '$lib/types';
+import { DEFAULT_MODEL_ID, normalizeModelId } from '#lib/modelCatalog.js';
+import { DEFAULT_LOCAL_MODEL_TIER, LOCAL_MODEL_TIERS, type LocalModelTier } from '#lib/types.js';
 
 const DEFAULT_ENV_PATH = '.env';
 const DEFAULT_LLM_BASE_URL = 'http://localhost:8080';

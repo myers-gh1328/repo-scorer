@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
-import { normalizeBaseUrl, readAppSettings, llmApiKeyFor } from '$lib/server/appSettings';
-import { llmRequestHeaders } from '$lib/llmClient';
-import { isBlockedModelId } from '$lib/modelCatalog';
+import { error } from '@sveltejs/kit';
+import { normalizeBaseUrl, readAppSettings, llmApiKeyFor } from '#lib/server/appSettings.js';
+import { llmRequestHeaders } from '#lib/llmClient.js';
+import { isBlockedModelId } from '#lib/modelCatalog.js';
 
 interface ModelListResponse {
 	data?: Array<{ id?: unknown }>;
@@ -37,5 +37,5 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		?.map(model => model.id)
 		.filter((id): id is string => typeof id === 'string' && id.trim().length > 0 && !isBlockedModelId(id)) ?? [];
 
-	return json({ models: [...new Set(models)] });
+	return Response.json({ models: [...new Set(models)] });
 };

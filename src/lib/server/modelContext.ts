@@ -1,6 +1,6 @@
-import { llmRequestHeaders } from '$lib/llmClient';
-import { knownModelContextTokens } from '$lib/modelCatalog';
-import type { ContextWindowSource } from '$lib/types';
+import { llmRequestHeaders } from '#lib/llmClient.js';
+import { knownModelContextTokens } from '#lib/modelCatalog.js';
+import type { ContextWindowSource } from '#lib/types.js';
 
 export interface ContextWindow {
 	tokens?: number;

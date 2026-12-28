@@ -1,16 +1,16 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import {
 	discoverRepos,
 	isGitRepo,
 	normalizeRepoName,
 	readRepoConfig,
 	writeRepoConfig
-} from '$lib/server/repoConfig';
+} from '#lib/server/repoConfig.js';
 
 export const GET: RequestHandler = async () => {
 	const [configured, discovered] = await Promise.all([readRepoConfig(), discoverRepos()]);
-	return json({ configured, discovered });
+	return Response.json({ configured, discovered });
 };
 
 export const POST: RequestHandler = async ({ request }) => {
@@ -27,7 +27,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	if (action === 'remove') {
 		await writeRepoConfig(repos.filter(repo => repo.path !== path));
-		return json({ configured: await readRepoConfig() });
+		return Response.json({ configured: await readRepoConfig() });
 	}
 
 	if (action === 'setExport') {
@@ -37,7 +37,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			throw error(400, 'Repo is not configured');
 		}
 		await writeRepoConfig(repos.map(repo => repo.path === path ? { ...repo, allowPlanExport } : repo));
-		return json({ configured: await readRepoConfig() });
+		return Response.json({ configured: await readRepoConfig() });
 	}
 
 	if (action !== 'add') {
@@ -61,6 +61,6 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	repos.push({ name, path, allowPlanExport: false });
 	await writeRepoConfig(repos);
-	return json({ configured: await readRepoConfig() });
+	return Response.json({ configured: await readRepoConfig() });
 };
 

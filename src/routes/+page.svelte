@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PageData } from './$types';
-  import { bandColor } from '$lib/types';
+  import { bandColor } from '#lib/types.js';
 
   let { data }: { data: PageData } = $props();
 
@@ -147,14 +147,14 @@
     </div>
     <div class="button-row">
       {#each data.modes as mode}
-        <a class="button-link" class:disabled-link={mode.id === data.mode} href={`/?mode=${mode.id}`}>
+        <a class={['button-link', { 'disabled-link': mode.id === data.mode }]} href={`/?mode=${mode.id}`}>
           {mode.label}{mode.beta ? ' beta' : ''}
         </a>
       {/each}
     </div>
     <a
-      class="button-link"
-      class:disabled-link={isScoring}
+      class={['button-link', { 'disabled-link': isScoring }]}
+     
       aria-disabled={isScoring}
       href={isScoring ? undefined : '/settings'}
       onclick={(event) => {
@@ -196,7 +196,7 @@
       </div>
       <div class="status-list">
         {#each scoreJobs as job}
-          <span class:stale={job.status === 'stale'} class="status-pill">
+          <span class={['status-pill', { stale: job.status === 'stale' }]}>
             {job.repoName}: {job.phaseLabel} · {formatElapsed(job.elapsedMs)}
             <span class="mini-progress"><span style="width:{job.percent}%"></span></span>
           </span>
@@ -220,9 +220,9 @@
     </thead>
     <tbody>
       {#each data.repos as repo}
-        {@const score = data.scores[repo.name]}
-        {@const job = scoreJobsByRepo[repo.name]}
-        {@const delta = score ? previousDelta(repo.name, finalScore(score)) : null}
+        {const score = $derived(data.scores[repo.name])}
+        {const job = $derived(scoreJobsByRepo[repo.name])}
+        {const delta = $derived(score ? previousDelta(repo.name, finalScore(score)) : null)}
         <tr>
           <td>
             {#if score}
@@ -234,7 +234,7 @@
               <div class="row-error">{scoreError[repo.name]}</div>
             {/if}
             {#if job}
-              <div class:stale={job.status === 'stale'} class="row-status">
+              <div class={['row-status', { stale: job.status === 'stale' }]}>
                 {job.status === 'stale' ? 'Stale scoring job' : 'Scoring'} · {formatElapsed(job.elapsedMs)}
               </div>
             {/if}
@@ -246,7 +246,7 @@
                 <span class="score-delta">model {score.modelScore}</span>
               {/if}
               {#if delta !== null && delta !== 0}
-                <span class:positive={delta > 0} class:negative={delta < 0} class="score-delta">{delta > 0 ? '+' : ''}{delta}</span>
+                <span class={['score-delta', { positive: delta > 0, negative: delta < 0 }]}>{delta > 0 ? '+' : ''}{delta}</span>
               {/if}
             {:else}
               —
@@ -260,7 +260,7 @@
             {/if}
           </td>
           {#if data.localProfile}
-            {@const local = score?.rubricVersion === data.rubric.version ? score?.profileScores?.[data.localProfile.key] : undefined}
+            {const local = $derived(score?.rubricVersion === data.rubric.version ? score?.profileScores?.[data.localProfile.key] : undefined)}
             <td class="score-cell">
               {#if local}
                 {local.score} <span class="band" style="color: {bandColor(local.band)}">{local.band}</span>
@@ -308,12 +308,12 @@
           {/each}
         </div>
         {#each data.repos as repo}
-          {@const score = data.scores[repo.name]}
+          {const score = $derived(data.scores[repo.name])}
           {#if score && score.rubricVersion === data.rubric.version}
             <div class="heatmap-row">
               <span>{repo.name}</span>
               {#each categoryEntries as category}
-                {@const pct = categoryPercent(score, category)}
+                {const pct = $derived(categoryPercent(score, category))}
                 <span
                   class="heatmap-cell"
                   style={`--pct:${pct}%; --alpha:${Math.max(0.18, pct / 100)}`}

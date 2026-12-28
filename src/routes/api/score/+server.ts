@@ -1,15 +1,15 @@
 import type { RequestHandler } from './$types';
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
-import { readAppSettings, readLlmApiKey } from '$lib/server/appSettings';
-import { resolveContextWindow } from '$lib/server/modelContext';
-import { readRepoConfig } from '$lib/server/repoConfig';
-import { scoreRepo } from '$lib/scorer';
-import { scoreResponseFormatForRubric } from '$lib/responseSchemas';
-import { beginScoring, finishScoring } from '$lib/server/scoreConcurrency';
-import { evaluationModeDefinition, parseEvaluationMode, readEvaluationRubric } from '$lib/evaluationModes';
-import { readRuntimeSupportMatrix } from '$lib/reference/runtimeSupport';
-import type { EvaluationMode, RepoConfig } from '$lib/types';
+import { readAppSettings, readLlmApiKey } from '#lib/server/appSettings.js';
+import { resolveContextWindow } from '#lib/server/modelContext.js';
+import { readRepoConfig } from '#lib/server/repoConfig.js';
+import { scoreRepo } from '#lib/scorer.js';
+import { scoreResponseFormatForRubric } from '#lib/responseSchemas.js';
+import { beginScoring, finishScoring } from '#lib/server/scoreConcurrency.js';
+import { evaluationModeDefinition, parseEvaluationMode, readEvaluationRubric } from '#lib/evaluationModes.js';
+import { readRuntimeSupportMatrix } from '#lib/reference/runtimeSupport.js';
+import type { EvaluationMode, RepoConfig } from '#lib/types.js';
 
 export const POST: RequestHandler = async ({ request }) => {
   let name: string;
@@ -78,7 +78,7 @@ export const POST: RequestHandler = async ({ request }) => {
         } : {})
       }
     });
-    return json(result);
+    return Response.json(result);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (msg.includes('ENOENT')) {

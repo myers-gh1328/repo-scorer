@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import Database from 'better-sqlite3';
 import { resetStorageForTests, Storage, storage } from './storage';
-import type { ImprovementPlan, RepoConfig, ScoreResult } from '$lib/types';
+import type { ImprovementPlan, RepoConfig, ScoreResult } from '#lib/types.js';
 
 let dir: string;
 

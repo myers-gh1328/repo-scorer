@@ -1,12 +1,12 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
-import { clearStaleScoringJobs } from '$lib/server/scoreConcurrency';
-import { parseEvaluationMode } from '$lib/evaluationModes';
+import { error } from '@sveltejs/kit';
+import { clearStaleScoringJobs } from '#lib/server/scoreConcurrency.js';
+import { parseEvaluationMode } from '#lib/evaluationModes.js';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const body = await request.json().catch(() => null);
 	const mode = parseMode(body?.mode);
-	return json({ cleared: clearStaleScoringJobs(mode) });
+	return Response.json({ cleared: clearStaleScoringJobs(mode) });
 };
 
 function parseMode(value: unknown) {

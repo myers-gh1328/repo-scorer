@@ -1,12 +1,12 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
-import { getScoringJobs } from '$lib/server/scoreConcurrency';
-import { parseEvaluationMode } from '$lib/evaluationModes';
+import { error } from '@sveltejs/kit';
+import { getScoringJobs } from '#lib/server/scoreConcurrency.js';
+import { parseEvaluationMode } from '#lib/evaluationModes.js';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const modeParam = url.searchParams.get('mode');
 	const mode = parseMode(modeParam);
-	return json({ jobs: getScoringJobs(mode) });
+	return Response.json({ jobs: getScoringJobs(mode) });
 };
 
 function parseMode(value: unknown) {
