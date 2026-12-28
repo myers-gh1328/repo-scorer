@@ -1,8 +1,8 @@
 import type Database from 'better-sqlite3';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ImprovementPlansStore, RepoConfig, ScoreHistoryStore, ScoresStore } from '$lib/types';
-import { DEFAULT_EVALUATION_MODE } from '$lib/types';
+import type { ImprovementPlansStore, RepoConfig, ScoreHistoryStore, ScoresStore } from '#lib/types.js';
+import { DEFAULT_EVALUATION_MODE } from '#lib/types.js';
 import { dataDirPath, normalizeMode, nowIso, repoIdByName } from './storageRecords';
 import type { Storage } from './storage';
 

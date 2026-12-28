@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { compactHistoryEntry, pruneCompactHistory } from '$lib/scoreHistory';
+import { compactHistoryEntry, pruneCompactHistory } from '#lib/scoreHistory.js';
 import type {
 	ImprovementPlan,
 	ImprovementPlansStore,
@@ -11,8 +11,8 @@ import type {
 	ScoreHistoryStore,
 	ScoreResult,
 	ScoresStore
-} from '$lib/types';
-import { DEFAULT_EVALUATION_MODE, type EvaluationMode } from '$lib/types';
+} from '#lib/types.js';
+import { DEFAULT_EVALUATION_MODE, type EvaluationMode } from '#lib/types.js';
 import { migrateSchema } from './storageSchema';
 import { importJsonBackupsOnce } from './storageLegacyImport';
 import { canonicalPath, dbPath, maybeStoredJson, nowIso, parseStoredJson, repoIdByName, rowToRepo } from './storageRecords';

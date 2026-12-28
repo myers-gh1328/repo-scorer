@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 import { realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { EvaluationMode, RepoConfig } from '$lib/types';
+import type { EvaluationMode, RepoConfig } from '#lib/types.js';
 
 const DEFAULT_DB_PATH = 'repo-scorer.sqlite';
 

@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { readRepoConfig } from '$lib/server/repoConfig';
-import { storage } from '$lib/server/storage';
-import { evaluationModeDefinition, listEvaluationModes, parseEvaluationMode, readEvaluationRubric } from '$lib/evaluationModes';
-import { readAppSettings } from '$lib/server/appSettings';
-import { localProfileKey, type RepoConfig } from '$lib/types';
+import { readRepoConfig } from '#lib/server/repoConfig.js';
+import { storage } from '#lib/server/storage.js';
+import { evaluationModeDefinition, listEvaluationModes, parseEvaluationMode, readEvaluationRubric } from '#lib/evaluationModes.js';
+import { readAppSettings } from '#lib/server/appSettings.js';
+import { localProfileKey, type RepoConfig } from '#lib/types.js';
 
 export const load: PageServerLoad = async ({ params, url }) => {
   const { name } = params;

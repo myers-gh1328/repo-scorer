@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PageData } from './$types';
-  import { bandColor } from '$lib/types';
-  import { describePromptContext } from '$lib/promptBudget';
+  import { bandColor } from '#lib/types.js';
+  import { describePromptContext } from '#lib/promptBudget.js';
 
   let { data }: { data: PageData } = $props();
 
@@ -143,7 +143,7 @@
     <h1 style="margin:0">{data.name}</h1>
     <div class="button-row">
       {#each data.modes as mode}
-        <a class="button-link" class:disabled-link={mode.id === data.mode} href={`/repo/${data.name}?mode=${mode.id}`}>
+        <a class={['button-link', { 'disabled-link': mode.id === data.mode }]} href={`/repo/${data.name}?mode=${mode.id}`}>
           {mode.label}{mode.beta ? ' beta' : ''}
         </a>
       {/each}
@@ -169,20 +169,20 @@
   {#if !data.result}
     <p style="color:#888">This repo has not been scored yet. Click Re-score to evaluate it.</p>
   {:else}
-    {@const r = data.result}
-    {@const modelScore = r.modelScore ?? r.rawScore ?? r.score}
-    {@const modelBand = r.modelBand ?? r.band}
-    {@const cappedScore = r.cappedScore ?? r.score}
-    {@const cappedBand = r.cappedBand ?? r.band}
-    {@const finalScore = r.finalScore ?? r.score}
-    {@const finalBand = r.finalBand ?? r.band}
-    {@const hasScoreStages = r.resultVersion === 2 || r.modelScore !== undefined || r.cappedScore !== undefined || r.finalScore !== undefined}
-    {@const qualityFlags = r.qualityFlags ?? []}
-    {@const riskFlags = r.riskFlags ?? []}
-    {@const recommendations = r.recommendations ?? []}
-    {@const failedConsistencyChecks = (r.consistencyChecks ?? []).filter(check => !check.passed)}
-    {@const appliedCaps = r.appliedCaps ?? []}
-    {@const delta = trendDelta(finalScore)}
+    {const r = $derived(data.result)}
+    {const modelScore = $derived(r.modelScore ?? r.rawScore ?? r.score)}
+    {const modelBand = $derived(r.modelBand ?? r.band)}
+    {const cappedScore = $derived(r.cappedScore ?? r.score)}
+    {const cappedBand = $derived(r.cappedBand ?? r.band)}
+    {const finalScore = $derived(r.finalScore ?? r.score)}
+    {const finalBand = $derived(r.finalBand ?? r.band)}
+    {const hasScoreStages = $derived(r.resultVersion === 2 || r.modelScore !== undefined || r.cappedScore !== undefined || r.finalScore !== undefined)}
+    {const qualityFlags = $derived(r.qualityFlags ?? [])}
+    {const riskFlags = $derived(r.riskFlags ?? [])}
+    {const recommendations = $derived(r.recommendations ?? [])}
+    {const failedConsistencyChecks = $derived((r.consistencyChecks ?? []).filter(check => !check.passed))}
+    {const appliedCaps = $derived(r.appliedCaps ?? [])}
+    {const delta = $derived(trendDelta(finalScore))}
 
     {#if data.isStaleRubric}
       <div class="notice stale-notice">
@@ -217,7 +217,7 @@
         <h2>Cloud vs Local</h2>
         <div class="profile-grid">
           {#each [cloudProfile, localProfile].filter(Boolean) as profile}
-            {@const p = profile!}
+            {const p = $derived(profile!)}
             <div class="profile-card">
               <div class="profile-head">
                 <span class="profile-label">{p.label}</span>
@@ -228,8 +228,8 @@
                 <small class="muted">{p.sizeRange}</small>
               {/if}
               {#if p.guidanceBudget}
-                {@const b = p.guidanceBudget}
-                {@const pct = Math.min((b.estimatedTokens / (b.budget * 2)) * 100, 100)}
+                {const b = $derived(p.guidanceBudget)}
+                {const pct = $derived(Math.min((b.estimatedTokens / (b.budget * 2)) * 100, 100))}
                 <div class="budget">
                   <div class="category-label">
                     <span>Always-on guidance (approx.)</span>
@@ -247,7 +247,7 @@
               <table class="profile-table">
                 <tbody>
                   {#each categoryEntries as category}
-                    {@const weight = p.weights[category.key] ?? 0}
+                    {const weight = $derived(p.weights[category.key] ?? 0)}
                     <tr>
                       <td>{category.label}</td>
                       <td class="num">{weight === 0 ? 'N/A for this tier' : `${p.categories[category.key] ?? 0} / ${weight}`}</td>
@@ -324,7 +324,7 @@
             <strong>{finalScore}</strong>
             <span>{finalBand}</span>
             {#if delta !== null}
-              <small class:positive={delta > 0} class:negative={delta < 0}>
+              <small class={{ positive: delta > 0, negative: delta < 0 }}>
                 {delta === 0 ? 'No change' : `${delta > 0 ? '+' : ''}${delta} since previous retained score`}
               </small>
             {/if}
@@ -336,11 +336,11 @@
     <div class="categories section">
       <h2>Category Breakdown</h2>
       {#each categoryEntries as category}
-        {@const key = category.key}
-        {@const val = r.categories[key] ?? 0}
-        {@const rawVal = r.rawCategories?.[key]}
-        {@const max = data.isStaleRubric ? 0 : category.weight}
-        {@const pct = max > 0 ? (val / max) * 100 : 0}
+        {const key = $derived(category.key)}
+        {const val = $derived(r.categories[key] ?? 0)}
+        {const rawVal = $derived(r.rawCategories?.[key])}
+        {const max = $derived(data.isStaleRubric ? 0 : category.weight)}
+        {const pct = $derived(max > 0 ? (val / max) * 100 : 0)}
         <div class="category-row">
           <div class="category-label">
             <span>{category.label}</span>
@@ -423,7 +423,7 @@
     {/if}
 
     {#if data.improvementPlan}
-      {@const plan = data.improvementPlan}
+      {const plan = $derived(data.improvementPlan)}
       <div class="section">
         <div class="section-header">
           <h2>Improvement Plan</h2>

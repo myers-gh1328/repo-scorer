@@ -28,7 +28,7 @@ Evaluation modes (`src/lib/evaluationModes.ts`):
 
 ## Tech Stack
 
-- SvelteKit 2 + Svelte 5 + TypeScript
+- SvelteKit 3 + Svelte 5 + TypeScript 6 (SvelteKit options live in `vite.config.ts`; import from `src/lib` as `#lib/<file>.js`)
 - Vitest for unit tests
 - `better-sqlite3` for persistence
 - No external UI library

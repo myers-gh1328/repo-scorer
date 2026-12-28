@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { KNOWN_MODEL_IDS } from '$lib/modelCatalog';
-import { readAppSettings } from '$lib/server/appSettings';
-import { discoverRepos, readRepoConfig } from '$lib/server/repoConfig';
+import { KNOWN_MODEL_IDS } from '#lib/modelCatalog.js';
+import { readAppSettings } from '#lib/server/appSettings.js';
+import { discoverRepos, readRepoConfig } from '#lib/server/repoConfig.js';
 
 export const load: PageServerLoad = async () => {
 	const [configured, discovered, settings] = await Promise.all([

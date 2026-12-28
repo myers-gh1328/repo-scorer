@@ -2,7 +2,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { homedir } from 'node:os';
-import type { RepoConfig } from '$lib/types';
+import type { RepoConfig } from '#lib/types.js';
 import { storage } from './storage';
 
 const DEFAULT_SEARCH_ROOTS = [

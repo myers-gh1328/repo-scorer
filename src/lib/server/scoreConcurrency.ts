@@ -1,4 +1,4 @@
-import { DEFAULT_EVALUATION_MODE, type EvaluationMode } from '$lib/types';
+import { DEFAULT_EVALUATION_MODE, type EvaluationMode } from '#lib/types.js';
 
 export const SCORE_JOB_STALE_AFTER_MS = 10 * 60 * 1000;
 
