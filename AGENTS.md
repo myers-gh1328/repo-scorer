@@ -35,7 +35,7 @@ Evaluation modes (`src/lib/evaluationModes.ts`):
 
 ## Commands
 
-Node 24 is required (`.nvmrc`, `engines` in `package.json`; matches the dev cage image). On another major, `better-sqlite3` fails to load; run `nvm use` then `npm rebuild better-sqlite3`.
+Node 26 is required (`.nvmrc`, `engines` in `package.json`; matches the dev cage image). On another major, `better-sqlite3` fails to load; run `nvm use` then `npm rebuild better-sqlite3`.
 
 ```bash
 npm install
