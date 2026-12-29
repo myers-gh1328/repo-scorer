@@ -27,9 +27,10 @@ export function buildCategoryPrompt(
       : bundle.includedFiles
           .map(f => `### ${f.relativePath}\n\`\`\`\n${f.content}\n\`\`\``)
           .join('\n\n');
-  const omittedSection = bundle.omittedFiles.length === 0
+  const omittedCount = bundle.omittedFiles.length;
+  const omittedSection = omittedCount === 0
     ? 'No matching evidence files were omitted.'
-    : bundle.omittedFiles.map(path => `- ${path}`).join('\n');
+    : `${omittedCount} evidence ${omittedCount === 1 ? 'file was' : 'files were'} discovered but omitted from this category prompt, in whole or in part, to stay within the evidence budget. Their names are not listed. Do not guess their names or contents.`;
   const categoryCaps = (rubricDefinition.caps ?? []).filter(cap => cap.category === category.key);
   const capSection = categoryCaps.length === 0
     ? 'No deterministic cap rules are configured for this category.'
@@ -70,8 +71,6 @@ ${capSection}
 ${fileSection}
 
 ## OMITTED EVIDENCE FILES
-
-These files were discovered but omitted from this category prompt to stay within the evidence budget. Consider their paths as inventory facts only; do not invent their contents.
 
 ${omittedSection}
 

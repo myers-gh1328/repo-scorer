@@ -2,13 +2,14 @@
 
 ## Decision
 
-Status: needs-human-decision
+Status: implementation-eligible
 Report type: implementation-plan
 Inputs:
 - Owner request in conversation, 2026-12-28, after before-and-after scoring of one repo.
 - No freshness report: this makes no new external claims and does not edit rubric prose. The 2026-10-03 rubric-guidance plan did the same with the owner's approval.
+- Owner approval in conversation, 2026-12-28, of this plan path and of proceeding without a freshness report.
 Required follow-up:
-- Owner approves this plan path, and proceeding without a freshness report, before any active file is edited.
+- Rescore configured repos before relying on cross-version trends.
 
 ## Problem
 
