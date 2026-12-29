@@ -62,11 +62,29 @@ describe('buildCategoryPrompt', () => {
     expect(prompt).toContain('Evaluate guidance');
     expect(prompt).toContain('AGENTS.md');
     expect(prompt).toContain('# Agent Guide');
-    expect(prompt).toContain('docs/agent/large.md');
+    expect(prompt).toContain('1 evidence file was discovered but omitted');
+    expect(prompt).not.toContain('docs/agent/large.md');
     expect(prompt).toContain('"score": <integer 0-5>');
     expect(prompt).toContain('Return raw JSON only');
     expect(prompt).not.toContain('## RUBRIC');
     expect(prompt).not.toContain('Scoring rubric content goes here.');
+  });
+
+  it('counts omitted evidence files without naming them', () => {
+    const definition = {
+      categories: [{ key: 'guidance', label: 'Guidance', weight: 5, evaluate: 'Evaluate guidance' }],
+      bands: []
+    } as unknown as RubricDefinition;
+    const promptFor = (omittedFiles: string[]) => buildCategoryPrompt(
+      rubric, 'minimal', definition, definition.categories[0], { files: [], evidence: emptyEvidence },
+      { includedFiles: [], omittedFiles, evidenceInventory: {}, totalIncludedChars: 0, truncated: omittedFiles.length > 0 }
+    );
+
+    expect(promptFor([])).toContain('No matching evidence files were omitted.');
+    const several = promptFor(['docs/one.md', 'docs/two.md']);
+    expect(several).toContain('2 evidence files were discovered but omitted');
+    expect(several).not.toContain('docs/one.md');
+    expect(several).not.toContain('docs/two.md');
   });
 
   it('includes category-specific deterministic cap guidance in bounded prompts', () => {

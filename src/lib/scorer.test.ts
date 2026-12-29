@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 vi.mock('./llmClient', () => ({ callLLM: vi.fn() }));
@@ -205,6 +205,57 @@ describe('scoreRepo', () => {
     expect(firstPrompt.indexOf('AGENTS.md')).toBeLessThan(firstPrompt.indexOf('README.md'));
   });
 
+  describe('evidence file picking', () => {
+    async function write(path: string, content: string) {
+      await mkdir(dirname(join(repoDir, path)), { recursive: true });
+      await writeFile(join(repoDir, path), content);
+    }
+
+    /** Evidence file paths in the order one category's prompt includes them. */
+    async function pickedFiles(key: string, label: string): Promise<string[]> {
+      const rubricDefinition: RubricDefinition = {
+        ...tinyRubric,
+        categories: [{ key, label, weight: 10, evaluate: label }],
+        categoryMax: { [key]: 10 },
+        categoryLabels: { [key]: label }
+      };
+      await scoreRepo(options({ rubricDefinition }));
+      const prompt = vi.mocked(callLLM).mock.calls[0][1];
+      return [...prompt.matchAll(/^### (.+)$/gm)].map(match => match[1]);
+    }
+
+    it('ignores "and" so the README reaches the onboarding category', async () => {
+      // Enough unrelated "and" matches to fill the evidence budget.
+      for (let i = 0; i < 8; i += 1) await write(`.agents/skills/handoff-${i}/SKILL.md`, 'x'.repeat(8000));
+      await write('README.md', '# Start here');
+
+      const picked = await pickedFiles('onboarding_discoverability', 'Onboarding and discoverability');
+
+      expect(picked).toContain('README.md');
+    });
+
+    it('matches "ci" as a whole word only', async () => {
+      await write('docs/adr/decision.md', 'x');
+      await write('docs/adr/zz-ci.md', 'x');
+
+      const picked = await pickedFiles('ci_checks', 'CI checks');
+
+      expect(picked.indexOf('docs/adr/zz-ci.md')).toBeLessThan(picked.indexOf('docs/adr/decision.md'));
+    });
+
+    it('puts root workflows first for CI and gives nested ones no boost', async () => {
+      await write('.github/workflows/build.yml', 'x');
+      await write('infra/app/.github/workflows/build.yml', 'x');
+      await write('docs/adr/ci-pr-automation.md', 'x');
+
+      const picked = await pickedFiles('ci_pr_automation', 'CI and PR automation');
+
+      expect(picked[0]).toBe('.github/workflows/build.yml');
+      expect(picked[1]).toBe('docs/adr/ci-pr-automation.md');
+      expect(picked).toContain('infra/app/.github/workflows/build.yml');
+    });
+  });
+
   it('applies consistency checks after evidence caps and persists staged scores', async () => {
     const matureRubric: RubricDefinition = {
       version: 'test-mature',
@@ -267,7 +318,7 @@ describe('scoreRepo', () => {
     }));
 
     expect(result.resultVersion).toBe(3);
-    expect(result.rubricVersion).toBe('2.1');
+    expect(result.rubricVersion).toBe('2.2');
     expect(Object.keys(result.profileScores ?? {})).toEqual(['cloud', 'local-medium', 'local-small', 'local-tiny']);
     expect(result.profileScores?.cloud.score).toBe(result.score);
     expect(result.profileScores?.['local-medium'].guidanceBudget).toMatchObject({ estimatedTokens: 2000, withinBudget: true });

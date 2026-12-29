@@ -16,6 +16,10 @@ import { chooseGuidanceLevel, estimateTokens, inputTokenBudget, isContextLengthE
 
 const MAX_CATEGORY_EVIDENCE_CHARS = 48_000;
 const MIN_CATEGORY_EVIDENCE_CHARS = 4_000;
+const STOP_WORDS = new Set(['and', 'the', 'for', 'with']);
+const SHORT_TOKENS = new Set(['ci', 'pr']);
+/** Outranks any sum of token matches, so CI categories always see the workflows GitHub runs. */
+const ROOT_WORKFLOW_BOOST = 100;
 
 function normalizeStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -339,10 +343,12 @@ function relevanceScore(file: { relativePath: string; content: string }, categor
   const path = file.relativePath.toLowerCase();
   const searchable = `${path}\n${file.content.slice(0, 2000).toLowerCase()}`;
   let score = 0;
-  for (const token of tokenize(`${category.key} ${category.label} ${category.scannerSection ?? ''}`)) {
-    if (path.includes(token)) score += 3;
-    else if (searchable.includes(token)) score += 1;
+  const tokens = tokenize(`${category.key} ${category.label} ${category.scannerSection ?? ''}`);
+  for (const token of tokens) {
+    if (matchesToken(path, token)) score += 3;
+    else if (matchesToken(searchable, token)) score += 1;
   }
+  if (tokens.includes('ci') && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path)) score += ROOT_WORKFLOW_BOOST;
   if (/agents?\.md|claude\.md|gemini\.md|copilot-instructions/.test(path)) score += 1;
   return score;
 }
@@ -362,11 +368,17 @@ function buildBoundedEvidenceInventory(evidence: object, category: RubricCategor
 
 function inventoryRelevance(value: string, key: string, tokens: string[]): number {
   const haystack = `${key} ${value}`.toLowerCase();
-  return tokens.reduce((score, token) => score + (haystack.includes(token) ? 1 : 0), 0);
+  return tokens.reduce((score, token) => score + (matchesToken(haystack, token) ? 1 : 0), 0);
 }
 
 function tokenize(value: string): string[] {
-  return uniqueStrings(value.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 2));
+  return uniqueStrings(value.toLowerCase().split(/[^a-z0-9]+/)
+    .filter(token => (token.length > 2 || SHORT_TOKENS.has(token)) && !STOP_WORDS.has(token)));
+}
+
+/** Short tokens match whole words only: "ci" must not match "decision". */
+function matchesToken(text: string, token: string): boolean {
+  return SHORT_TOKENS.has(token) ? text.split(/[^a-z0-9]+/).includes(token) : text.includes(token);
 }
 
 interface CategoryEvaluation extends CategoryRationale {

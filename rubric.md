@@ -1,6 +1,6 @@
 # Agentic Repository Maturity Guide and Scorecard - 2026
 
-**Version:** 2.1  
+**Version:** 2.2  
 **Date:** October 3, 2026 (v2.0: September 24, 2026; v1.0: May 18, 2026)  
 **Audience:** Engineering managers, platform teams, security teams, staff engineers, repo maintainers, and developers using AI coding agents
 
